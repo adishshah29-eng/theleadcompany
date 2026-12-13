@@ -1,0 +1,123 @@
+﻿const $ = s => document.querySelector(s);
+const all = s => [...document.querySelectorAll(s)];
+const root = document.documentElement;
+const menu = $('#menu');
+function toggleMenu(open){
+  menu.setAttribute('aria-expanded',String(open));
+  menu.setAttribute('aria-label',open?'Close menu':'Open menu');
+  $('#nav').classList.toggle('open',open);
+}
+menu.onclick=()=>toggleMenu(!$('#nav').classList.contains('open'));
+document.addEventListener('click',e=>{if(!menu.contains(e.target)) toggleMenu(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape' && $('#nav').classList.contains('open')){toggleMenu(false);menu.focus()}});
+const phases=[
+ ['Meta Ads · Lead form','New course enquiry','A designer responds to an ad for a weekend course and opts in to WhatsApp updates.'],
+ ['Lead review · Course advisor','Interest confirmed','The advisor checks the campaign and sees that the designer wants an evening class.'],
+ ['WhatsApp · Follow-up','Course details shared','The advisor shares the evening schedule and asks when the designer would like a call.'],
+ ['Next step · Thursday at 2 PM','Call booked','The designer chooses Thursday afternoon. The advisor records the appointment against the enquiry.']
+];
+let phase=0;
+function setPhase(n){
+  phase=n;
+  const sample=$('#sample');
+  [...sample.children].forEach((el,i)=>el.textContent=phases[n][i]);
+  all('[data-phase]').forEach((btn,i)=>{
+    btn.classList.toggle('done',i<=phase);
+    if(i===phase)btn.setAttribute('aria-current','step');else btn.removeAttribute('aria-current');
+  });
+  $('#advance').firstChild.nodeValue=['Run sample ','Follow up ','Book call ','Replay sample '][n];
+  if(!root.classList.contains('quiet')) sample.animate([{opacity:.25,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{duration:420,easing:'ease-out'});
+}
+setPhase(0);
+$('#advance').onclick=()=>setPhase((phase+1)%4);
+all('[data-phase]').forEach(btn=>btn.onclick=()=>setPhase(Number(btn.dataset.phase)));
+
+const selected=new Set();
+const service=$('#service-select');
+const tags=all('.tags button');
+const groups=all('[data-group]');
+for(const a of groups){
+  service.add(new Option(a.dataset.group));
+  a.onclick=()=>{
+    if(!selected.size) {
+      service.value=a.dataset.group;
+      selected.add(a.dataset.group);
+    }
+    renderChoices();
+  };
+}
+function removeChoice(label){
+  selected.delete(label);
+  const remaining=tags.filter(btn=>selected.has(btn.textContent));
+  if(!remaining.some(btn=>btn.closest('.inside').querySelector('.add').dataset.group===service.value)
+      && !selected.has(service.value)){
+    const last=remaining.at(-1);
+    service.value=last?last.closest('.inside').querySelector('.add').dataset.group:[...selected].at(-1) || service.options[0].value;
+  }
+  renderChoices();
+}
+function renderChoices(){
+  tags.forEach(btn=>btn.setAttribute('aria-pressed',String(selected.has(btn.textContent))));
+  $('#selected').replaceChildren();
+  for(const choice of selected){
+    const button=document.createElement('button');
+    button.type='button';button.textContent=choice+' ×';button.setAttribute('aria-label','Remove '+choice);
+    button.onclick=()=>removeChoice(choice);
+    $('#selected').append(button);
+  }
+  groups.forEach(a=>{
+    a.firstChild.nodeValue=selected.size?'Review brief ('+selected.size+') ':'Add to brief ';
+    a.setAttribute('aria-label',selected.size?'Review brief ('+selected.size+')':'Add '+a.dataset.group+' to brief');
+  });
+}
+renderChoices();
+tags.forEach(btn=>btn.onclick=()=>{
+  const label=btn.textContent;
+  if(selected.has(label))return removeChoice(label);
+  service.value=btn.closest('.inside').querySelector('.add').dataset.group;
+  selected.delete(service.value);
+  selected.add(label);
+  renderChoices();
+});
+const form=$('#project-form'),statusText=$('#form-status');
+function brief(){
+  const data=new FormData(form);
+  const goal=data.get('message').trim();
+  form.elements.message.setCustomValidity(goal?'':'Please describe your project.');
+  if(!form.reportValidity())return '';
+  return ['THE LEAD COMPANY','Project brief','',data.get('name').trim(),data.get('email'),data.get('company').trim(),'',
+    'Focus — '+data.get('service'),selected.size?'Services — '+[...selected].join(', '):'','','Project goals',goal].join('\n');
+}
+form.elements.message.oninput=()=>form.elements.message.setCustomValidity('');
+form.onsubmit=e=>{
+  e.preventDefault();
+  const content=brief();if(!content)return;
+  const url=URL.createObjectURL(new Blob([content],{type:'text/plain;charset=utf-8'}));
+  const a=document.createElement('a');a.href=url;a.download='The-Lead-Company-Brief.txt';
+  document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),10000);
+  statusText.textContent='Your brief is ready to share. No information has been sent to the agency.';
+};
+$('#share').onclick=async()=>{
+  const text=brief();if(!text)return;
+  try{
+    if(navigator.share){await navigator.share({title:'Project brief',text});return}
+    await navigator.clipboard.writeText(text);
+    statusText.textContent='Brief copied. Paste it into your email or messaging app.';
+  }catch(err){
+    if(err.name==='AbortError')return;
+    $('#read').innerHTML='<div><h3>Share your brief</h3><textarea aria-label="Project brief" readonly rows="9" style="color:inherit"></textarea></div>';
+    $('#read textarea').value=text;$('#reader').showModal();$('#read textarea').select();
+  }
+};
+$('#privacy').onclick=()=>{
+  $('#read').innerHTML='<div><h3>Privacy</h3><p>Your brief is assembled in your browser. Downloading saves a local text file. Sharing uses your device’s share menu or clipboard. This site has no analytics cookies and does not submit the form to a server. The LeadOS example uses fictional data.</p></div>';
+  $('#reader').showModal();
+};
+all('dialog').forEach(d=>{
+  d.querySelector('.close').onclick=()=>d.close();
+  d.addEventListener('click',e=>{
+    const r=d.getBoundingClientRect();
+    if(e.target===d && (e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))d.close();
+  });
+});
