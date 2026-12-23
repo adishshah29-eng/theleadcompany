@@ -32,86 +32,8 @@ setPhase(0);
 $('#advance').onclick=()=>setPhase((phase+1)%4);
 all('[data-phase]').forEach(btn=>btn.onclick=()=>setPhase(Number(btn.dataset.phase)));
 
-const selected=new Set();
-const service=$('#service-select');
-const tags=all('.tags button');
-const groups=all('[data-group]');
-for(const a of groups){
-  service.add(new Option(a.dataset.group));
-  a.onclick=()=>{
-    if(!selected.size) {
-      service.value=a.dataset.group;
-      selected.add(a.dataset.group);
-    }
-    renderChoices();
-  };
-}
-function removeChoice(label){
-  selected.delete(label);
-  const remaining=tags.filter(btn=>selected.has(btn.textContent));
-  if(!remaining.some(btn=>btn.closest('.inside').querySelector('.add').dataset.group===service.value)
-      && !selected.has(service.value)){
-    const last=remaining.at(-1);
-    service.value=last?last.closest('.inside').querySelector('.add').dataset.group:[...selected].at(-1) || service.options[0].value;
-  }
-  renderChoices();
-}
-function renderChoices(){
-  tags.forEach(btn=>btn.setAttribute('aria-pressed',String(selected.has(btn.textContent))));
-  $('#selected').replaceChildren();
-  for(const choice of selected){
-    const button=document.createElement('button');
-    button.type='button';button.textContent=choice+' ×';button.setAttribute('aria-label','Remove '+choice);
-    button.onclick=()=>removeChoice(choice);
-    $('#selected').append(button);
-  }
-  groups.forEach(a=>{
-    a.firstChild.nodeValue=selected.size?'Review enquiry ('+selected.size+') ':'Add to enquiry ';
-    a.setAttribute('aria-label',selected.size?'Review enquiry ('+selected.size+')':'Add '+a.dataset.group+' to enquiry');
-  });
-}
-renderChoices();
-tags.forEach(btn=>btn.onclick=()=>{
-  const label=btn.textContent;
-  if(selected.has(label))return removeChoice(label);
-  service.value=btn.closest('.inside').querySelector('.add').dataset.group;
-  selected.delete(service.value);
-  selected.add(label);
-  renderChoices();
-});
-const form=$('#project-form'),statusText=$('#form-status');
-function brief(){
-  const data=new FormData(form);
-  const goal=data.get('message').trim();
-  form.elements.message.setCustomValidity(goal?'':'Please describe your project.');
-  if(!form.reportValidity())return '';
-  return ['THE LEAD COMPANY','Project enquiry','',data.get('name').trim(),data.get('email'),data.get('company').trim(),data.get('phone').trim(),'',
-    'Engagement — '+data.get('engagement'),
-    'Focus — '+data.get('service'),selected.size?'Services — '+[...selected].join(', '):'','','Project goals',goal].join('\n');
-}
-form.elements.message.oninput=()=>form.elements.message.setCustomValidity('');
-form.onsubmit=e=>{
-  e.preventDefault();
-  const content=brief();if(!content)return;
-  const a=document.createElement('a');a.href='https://wa.me/918828063384?text='+encodeURIComponent(content);
-  a.target='_blank';a.rel='noopener';
-  document.body.append(a);a.click();a.remove();
-  statusText.textContent='WhatsApp is opening with your brief. Press send there to reach us. No WhatsApp? Email mewadagautam@gmail.com.';
-};
-$('#share').onclick=async()=>{
-  const text=brief();if(!text)return;
-  try{
-    if(navigator.share){await navigator.share({title:'Project brief',text});return}
-    await navigator.clipboard.writeText(text);
-    statusText.textContent='Your brief has been copied. Paste it into your email or messaging app.';
-  }catch(err){
-    if(err.name==='AbortError')return;
-    $('#read').innerHTML='<div><h3>Share your brief</h3><textarea aria-label="Project brief" readonly rows="9" style="color:inherit"></textarea></div>';
-    $('#read textarea').value=text;$('#reader').showModal();$('#read textarea').select();
-  }
-};
 $('#privacy').onclick=()=>{
-  $('#read').innerHTML='<div><h3>Privacy</h3><p>Your project brief is assembled in your browser. Sending it opens WhatsApp with the text filled in, and we receive it only when you press send there. Sharing uses your device’s sharing options or clipboard. This site has no analytics cookies and does not submit the form to a server. The LeadOS demonstration uses illustrative data.</p></div>';
+  $('#read').innerHTML='<div><h3>Privacy</h3><p>This site has no forms and no analytics cookies. The WhatsApp buttons open WhatsApp with a short message filled in, and we receive it only when you press send there. The LeadOS demonstration uses illustrative data.</p></div>';
   $('#reader').showModal();
 };
 all('dialog').forEach(d=>{

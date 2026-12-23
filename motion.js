@@ -45,7 +45,7 @@
   const reveals=new IntersectionObserver(entries=>{
     for(const e of entries)if(e.isIntersecting){e.target.classList.add('in');reveals.unobserve(e.target)}
   },{rootMargin:'0px 0px 4% 0px'});
-  all('section:not(.hero) h2:not(.statement),.client-site,.product-link,.project,.steps article,.intro p,.groups,.demo>div:first-child,.faq>div,form').forEach(el=>{
+  all('section:not(.hero) h2:not(.statement),.client-site,.product-link,.project,.steps article,.intro p,.groups,.demo>div:first-child,.faq>div,.contact .direct').forEach(el=>{
     el.classList.add('reveal');
     if(el.matches('.steps article,.project'))el.style.setProperty('--delay',el.matches('.project:nth-child(2),article:nth-child(3)')?'95ms':el.matches('article:nth-child(4)')?'180ms':'0ms');
     reveals.observe(el);

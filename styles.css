@@ -88,11 +88,8 @@ details[open] .inside,details[open]>p{animation:appear .45s var(--ease)}
   details::details-content{height:0;overflow:clip;transition:height .38s var(--ease),content-visibility .38s allow-discrete}
   details[open]::details-content{height:auto;overflow-clip-margin:8px}
 }
-.tags,#selected{display:flex;gap:7px;flex-wrap:wrap;margin:20px 0 25px}
-.tags button,#selected button{padding:8px 14px;border:1px solid var(--line);border-radius:50px;font-size:13px;font-weight:600;transition:background .25s,color .25s}
-.tags button:after{content:' +';margin-left:5px}
-.tags button[aria-pressed=true]:after{content:' ✓'}
-.tags button:hover,.tags button[aria-pressed=true]{background:var(--ink);color:white}
+.tags{display:flex;gap:7px;flex-wrap:wrap;margin:20px 0 25px}
+.tags span{padding:8px 14px;border:1px solid var(--line);border-radius:50px;font-size:13px;font-weight:600}
 .add{gap:12px;width:max-content}
 .work,.contact,footer{background:#08131c;color:#fcfaf5}
 .projects{display:grid;grid-template-columns:1fr 1fr;gap:2.2vw;margin:5vw 0 8vw}
@@ -138,18 +135,6 @@ h4{font-size:clamp(21px,2vw,43px);letter-spacing:-.05em;margin-top:12px}
 .contact p{margin-top:30px;max-width:400px}
 .contact .direct a{color:#fcfaf5;text-decoration:underline;text-underline-offset:4px}
 .contact .direct a:hover{color:var(--orange)}
-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 25px}
-form label,.selection>span{display:block;font-size:13px;color:#c3c8ce}
-input,textarea,select{border:0;border-radius:0;background:transparent;font-size:16px;color:white;outline-offset:2px;border-bottom:1px solid #ffffff48;width:100%;padding:12px 0;resize:vertical;display:block}
-select option{color:var(--ink)}
-input::placeholder,textarea::placeholder{color:#98a3af}
-.wide,.selection{grid-column:1/-1}
-.selection:has(#selected:empty){display:none}
-#selected{margin:12px 0 0}
-#selected button{border-color:#ffffff54}
-form div.wide{display:flex;align-items:center;gap:28px;flex-wrap:wrap}
-#share{gap:10px}
-#form-status{font-size:12px;color:#b9c1c7;letter-spacing:0;text-transform:none;font-weight:500}
 footer{padding:36px var(--pad);border-top:1px solid #ffffff35;gap:32px;flex-wrap:wrap;font-size:13px}
 footer span:not(.logo span){margin-right:auto;color:#b0b9c1}
 footer button{font-size:13px}
@@ -230,7 +215,7 @@ summary{gap:13px;padding:22px 0}
 .steps article:before{content:"";width:10px;height:10px;position:absolute;background:var(--paper);border:2px solid var(--orange);border-radius:50%;left:-8px;transition:background .32s}.steps .lit:before{background:var(--orange)}
 .steps h3{margin-top:12px;font-size:26px}
 .faq h2{margin-bottom:34px}
-form{grid-template-columns:1fr;margin-top:45px;gap:23px}
+.contact .direct{margin-top:30px}
 footer{gap:20px;justify-content:space-between}
 footer span:not(.logo span){margin:0;font-size:11px}
 footer .logo{margin-right:auto}
@@ -347,3 +332,4 @@ footer span span{margin:0}
 @media(max-width:430px){header{gap:8px}header .logo{font-size:13px;gap:8px}header .pill{font-size:11px;padding-inline:12px}header .pill svg{display:none}}
 @media(max-width:350px){header .pill{display:none}#menu{margin-left:auto}}
 @media(max-width:430px){.hero .b1 h1{font-size:15.2vw}}
+.contact .direct a.pill,.contact .direct a.pill:hover{text-decoration:none;color:white}
