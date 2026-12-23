@@ -92,11 +92,10 @@ form.elements.message.oninput=()=>form.elements.message.setCustomValidity('');
 form.onsubmit=e=>{
   e.preventDefault();
   const content=brief();if(!content)return;
-  const url=URL.createObjectURL(new Blob([content],{type:'text/plain;charset=utf-8'}));
-  const a=document.createElement('a');a.href=url;a.download='The-Lead-Company-Brief.txt';
+  const a=document.createElement('a');a.href='https://wa.me/918828063384?text='+encodeURIComponent(content);
+  a.target='_blank';a.rel='noopener';
   document.body.append(a);a.click();a.remove();
-  setTimeout(()=>URL.revokeObjectURL(url),10000);
-  statusText.textContent='Your brief is ready to share. No information has been sent to the agency.';
+  statusText.textContent='WhatsApp is opening with your brief. Press send there to reach us. No WhatsApp? Email mewadagautam@gmail.com.';
 };
 $('#share').onclick=async()=>{
   const text=brief();if(!text)return;
@@ -111,7 +110,7 @@ $('#share').onclick=async()=>{
   }
 };
 $('#privacy').onclick=()=>{
-  $('#read').innerHTML='<div><h3>Privacy</h3><p>Your brief is assembled in your browser. Downloading saves a local text file. Sharing uses your device’s share menu or clipboard. This site has no analytics cookies and does not submit the form to a server. The LeadOS example uses fictional data.</p></div>';
+  $('#read').innerHTML='<div><h3>Privacy</h3><p>Your brief is assembled in your browser. Sending it opens WhatsApp with the text filled in, and we receive it only when you press send there. Sharing uses your device’s share menu or clipboard. This site has no analytics cookies and does not submit the form to a server. The LeadOS example uses fictional data.</p></div>';
   $('#reader').showModal();
 };
 all('dialog').forEach(d=>{
