@@ -136,6 +136,8 @@ h4{font-size:clamp(21px,2vw,43px);letter-spacing:-.05em;margin-top:12px}
 .faq summary{font-size:clamp(18px,1.66vw,36px);letter-spacing:-.035em}
 .faq p{padding-bottom:25px}
 .contact p{margin-top:30px;max-width:400px}
+.contact .direct a{color:#fcfaf5;text-decoration:underline;text-underline-offset:4px}
+.contact .direct a:hover{color:var(--orange)}
 form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 25px}
 form label,.selection>span{display:block;font-size:13px;color:#c3c8ce}
 input,textarea,select{border:0;border-radius:0;background:transparent;font-size:16px;color:white;outline-offset:2px;border-bottom:1px solid #ffffff48;width:100%;padding:12px 0;resize:vertical;display:block}
