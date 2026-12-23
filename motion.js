@@ -34,7 +34,7 @@
     if(onscreen(path)){
       const draw=fraction(path,1,.68);
       steps.style.setProperty('--draw',1-draw);steps.style.setProperty('--fraction',draw);
-      steps.querySelectorAll('article').forEach((article,i)=>article.classList.toggle('lit', draw>i/3));
+      steps.querySelectorAll('article').forEach((article,i,list)=>article.classList.toggle('lit', draw>i/list.length));
     }
     if(onscreen(demo))crm.style.setProperty('--angle',(1-clamp(fraction(demo)*2))*21+'deg');
     posters.forEach((poster,i)=>{

@@ -126,7 +126,7 @@ details[open] .inside,details[open]>p{animation:appear .45s var(--ease)}
 #sample p{margin:5px 0 0;color:#54606b;font-size:15px;min-height:3.4em}
 #sample small{color:#bd3e18}
 h4{font-size:clamp(21px,2vw,43px);letter-spacing:-.05em;margin-top:12px}
-.steps{margin-top:4vw;display:grid;grid-template-columns:repeat(3,1fr)}
+.steps{margin-top:4vw;display:grid;grid-template-columns:repeat(4,1fr)}
 .steps svg{width:100%;height:10vw;grid-column:1/-1;overflow:visible;stroke:var(--line);stroke-width:2;fill:none;margin-bottom:3vw}
 .steps use{stroke:var(--orange);stroke-dasharray:1;stroke-dashoffset:var(--draw,0);stroke-width:4}
 .steps article{padding-right:3vw;position:relative}
@@ -339,3 +339,9 @@ h1 em,.beat-title em{font-family:inherit;font-style:normal;font-weight:inherit;l
 p,summary,li,.service-note{text-wrap:pretty}
 h1,h2,h3,.beat-title,.statement{text-wrap:balance}
 header:before{content:"";position:absolute;inset:0 0 -24px;background:linear-gradient(#081320e6,#08132000);z-index:-1;pointer-events:none}
+.reel-title{position:absolute;z-index:2;top:18px;left:22px;margin:0;font-size:12px;letter-spacing:.12em;text-transform:uppercase;pointer-events:none}
+footer span span{margin:0}
+#menu{flex:none}
+@media(max-width:430px){header{gap:8px}header .logo{font-size:13px;gap:8px}header .pill{font-size:11px;padding-inline:12px}header .pill svg{display:none}}
+@media(max-width:350px){header .pill{display:none}#menu{margin-left:auto}}
+@media(max-width:430px){.hero .b1 h1{font-size:15.2vw}}

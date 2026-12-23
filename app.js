@@ -11,10 +11,10 @@ menu.onclick=()=>toggleMenu(!$('#nav').classList.contains('open'));
 document.addEventListener('click',e=>{if(!menu.contains(e.target)) toggleMenu(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape' && $('#nav').classList.contains('open')){toggleMenu(false);menu.focus()}});
 const phases=[
- ['Meta Ads · Lead form','New course enquiry','A designer responds to an ad for a weekend course and opts in to WhatsApp updates.'],
- ['Lead review · Course advisor','Interest confirmed','The advisor checks the campaign and sees that the designer wants an evening class.'],
- ['WhatsApp · Follow-up','Course details shared','The advisor shares the evening schedule and asks when the designer would like a call.'],
- ['Next step · Thursday at 2 PM','Call booked','The designer chooses Thursday afternoon. The advisor records the appointment against the enquiry.']
+ ['Meta Ads · Lead form','New enquiry received','A prospect responds to a campaign and chooses to receive updates through WhatsApp.'],
+ ['Lead review · Sales team','Requirements understood','The team reviews the enquiry and records the prospect’s requirements.'],
+ ['WhatsApp · Follow-up','Relevant details shared','With the prospect’s consent, the team shares useful information and offers a time to speak.'],
+ ['Next step · Appointment','Conversation booked','The prospect chooses a suitable time and the team records the appointment against the enquiry.']
 ];
 let phase=0;
 function setPhase(n){
@@ -66,8 +66,8 @@ function renderChoices(){
     $('#selected').append(button);
   }
   groups.forEach(a=>{
-    a.firstChild.nodeValue=selected.size?'Review brief ('+selected.size+') ':'Add to brief ';
-    a.setAttribute('aria-label',selected.size?'Review brief ('+selected.size+')':'Add '+a.dataset.group+' to brief');
+    a.firstChild.nodeValue=selected.size?'Review enquiry ('+selected.size+') ':'Add to enquiry ';
+    a.setAttribute('aria-label',selected.size?'Review enquiry ('+selected.size+')':'Add '+a.dataset.group+' to enquiry');
   });
 }
 renderChoices();
@@ -85,7 +85,8 @@ function brief(){
   const goal=data.get('message').trim();
   form.elements.message.setCustomValidity(goal?'':'Please describe your project.');
   if(!form.reportValidity())return '';
-  return ['THE LEAD COMPANY','Project brief','',data.get('name').trim(),data.get('email'),data.get('company').trim(),'',
+  return ['THE LEAD COMPANY','Project enquiry','',data.get('name').trim(),data.get('email'),data.get('company').trim(),data.get('phone').trim(),'',
+    'Engagement — '+data.get('engagement'),
     'Focus — '+data.get('service'),selected.size?'Services — '+[...selected].join(', '):'','','Project goals',goal].join('\n');
 }
 form.elements.message.oninput=()=>form.elements.message.setCustomValidity('');
@@ -93,17 +94,17 @@ form.onsubmit=e=>{
   e.preventDefault();
   const content=brief();if(!content)return;
   const url=URL.createObjectURL(new Blob([content],{type:'text/plain;charset=utf-8'}));
-  const a=document.createElement('a');a.href=url;a.download='The-Lead-Company-Brief.txt';
+  const a=document.createElement('a');a.href=url;a.download='The-Lead-Company-Project-Brief.txt';
   document.body.append(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),10000);
-  statusText.textContent='Your brief is ready to share. No information has been sent to the agency.';
+  statusText.textContent='Your brief is ready to share. No information has been sent to The Lead Company.';
 };
 $('#share').onclick=async()=>{
   const text=brief();if(!text)return;
   try{
     if(navigator.share){await navigator.share({title:'Project brief',text});return}
     await navigator.clipboard.writeText(text);
-    statusText.textContent='Brief copied. Paste it into your email or messaging app.';
+    statusText.textContent='Your brief has been copied. Paste it into your email or messaging app.';
   }catch(err){
     if(err.name==='AbortError')return;
     $('#read').innerHTML='<div><h3>Share your brief</h3><textarea aria-label="Project brief" readonly rows="9" style="color:inherit"></textarea></div>';
@@ -111,7 +112,7 @@ $('#share').onclick=async()=>{
   }
 };
 $('#privacy').onclick=()=>{
-  $('#read').innerHTML='<div><h3>Privacy</h3><p>Your brief is assembled in your browser. Downloading saves a local text file. Sharing uses your device’s share menu or clipboard. This site has no analytics cookies and does not submit the form to a server. The LeadOS example uses fictional data.</p></div>';
+  $('#read').innerHTML='<div><h3>Privacy</h3><p>Your project brief is assembled in your browser. Downloading saves a local text file, while sharing uses your device’s sharing options or clipboard. This form does not submit your information to The Lead Company. The LeadOS demonstration uses illustrative data.</p></div>';
   $('#reader').showModal();
 };
 all('dialog').forEach(d=>{
@@ -121,3 +122,4 @@ all('dialog').forEach(d=>{
     if(e.target===d && (e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))d.close();
   });
 });
+$('#year').textContent=new Date().getFullYear();
