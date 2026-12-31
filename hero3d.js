@@ -76,24 +76,6 @@ function boot(){
   const dust=new Points(dustGeo,new PointsMaterial({color:0xffb089,size:.035,transparent:true,opacity:.55,depthWrite:false}));
   scene.add(dust);
 
-  // Leads: small sparks pour in over the wide mouth, narrow to the throat and drop out of the stem.
-  const L=170,leadSeed=Array.from({length:L},()=>({x:(Math.random()*2-1),z:(Math.random()-.5)*1.4,t:Math.random(),v:.55+Math.random()*.5}));
-  const leadGeo=new BufferGeometry();leadGeo.setAttribute('position',new Float32BufferAttribute(new Float32Array(L*3),3));const leadPos=leadGeo.attributes.position.array;
-  const leadMat=new PointsMaterial({color:0xffe2cf,size:.2,transparent:true,opacity:0,depthWrite:false});
-  leadMat.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\n  if(length(gl_PointCoord-.5)>.5) discard;')};
-  const leads=new Points(leadGeo,leadMat);
-  logo.add(leads);
-  function moveLeads(time,amount){
-    leadSeed.forEach((d,k)=>{
-      const t=(d.t+time*.00006*d.v)%1,u=t<.75?t/.75:1;
-      leadPos[k*3]=lerp(d.x*2.2,d.x*.3-.2,Math.pow(u,1.2));
-      leadPos[k*3+1]=t<.75?lerp(3.6,-2.2,u):lerp(-2.2,-3.7,(t-.75)/.25);
-      leadPos[k*3+2]=d.z*lerp(1,.25,u);
-    });
-    leadGeo.attributes.position.needsUpdate=true;
-    leads.material.opacity=.85*amount;
-  }
-
   const ray=new Raycaster(),mouse=new Vector2(9,9);
   let tx=0,ty=0,px=0,py=0,hover=-1,progress=0,shown=0,width=0,height=0,visible=true,live=false;
   const quiet=()=>root.classList.contains('quiet');
@@ -148,7 +130,6 @@ function boot(){
 
     camera.position.set(px*.5,py*.35,lerp(portrait()?17:14.5,3.4,dive));
     camera.lookAt(0,portrait()?lerp(.9,0,spread):0,0);
-    moveLeads(still?9e3:performance.now(),clamp((s-.12)/.2)*(1-dive));
     dust.rotation.y=s*.9+performance.now()*.00002;
     dust.position.z=s*3;
     dust.material.opacity=.55*(1-dive*.6);
@@ -177,8 +158,7 @@ function boot(){
     canvas.style.opacity=String(1-.5*inOut((s-.8)/.12)-.5*inOut((s-.94)/.06));
 
     renderer.render(scene,camera);
-    if(!still)wake();
-    else if(Math.abs(p-shown)>.0005||px*px+py*py>1e-6||Math.abs(tx-px)+Math.abs(ty-py)>.001||blades.some(b=>Math.abs(b.userData.lift-(hover===b.userData.i?1:0))>.01))wake();
+    if(Math.abs(p-shown)>.0005||px*px+py*py>1e-6||Math.abs(tx-px)+Math.abs(ty-py)>.001||blades.some(b=>Math.abs(b.userData.lift-(hover===b.userData.i?1:0))>.01))wake();
   }
   function wake(){if(!live&&visible){live=true;requestAnimationFrame(frame)}}
 
